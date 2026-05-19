@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteFlow AI — AI Video Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* AUTH GATE OVERLAY */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 9998;
+      background: rgba(8,10,18,0.97);
+      backdrop-filter: blur(20px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 24px; padding: 24px;
+      animation: fadeUp 0.5s ease both;
+    }
+    .auth-gate.hidden { display: none; }
+    .gate-icon { font-size: 56px; margin-bottom: 4px; }
+    .gate-title {
+      font-family: var(--font-display); font-size: 28px; font-weight: 800;
+      color: var(--text-primary); text-align: center; letter-spacing: -0.03em;
+    }
+    .gate-sub { font-size: 15px; color: var(--text-secondary); text-align: center; max-width: 400px; line-height: 1.6; }
+    .gate-btns { display: flex; gap: 12px; margin-top: 8px; }
+    .gate-btn {
+      padding: 12px 28px; border-radius: var(--radius-md); font-family: var(--font-display);
+      font-size: 15px; font-weight: 700; text-decoration: none;
+      transition: all var(--transition); display: inline-flex; align-items: center; gap: 8px;
+    }
+    .gate-btn-primary {
+      background: var(--gradient-brand); color: #fff; border: none;
+      box-shadow: 0 4px 24px var(--accent-glow);
+    }
+    .gate-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 36px var(--accent-glow); }
+    .gate-btn-secondary {
+      background: transparent; color: var(--text-secondary);
+      border: 1px solid var(--bg-input-border);
+    }
+    .gate-btn-secondary:hover { border-color: rgba(124,90,246,0.4); color: var(--text-accent); }
+
+    /* LOADING OVERLAY */
+    .loading-overlay {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: rgba(8,10,18,0.92); backdrop-filter: blur(12px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    }
+    .loading-overlay.active { display: flex; }
+    .lo-spinner { width: 48px; height: 48px; border-radius: 50%; border: 3px solid rgba(124,90,246,0.2); border-top-color: #7c5af6; animation: loSpin 0.8s linear infinite; }
+    @keyframes loSpin { to { transform: rotate(360deg); } }
+    .lo-text { font-size: 15px; color: var(--text-secondary); font-weight: 500; }
+
+    /* NAV LINKS */
+    .nav-link {
+      font-size: 13px; font-weight: 500; color: var(--text-muted);
+      text-decoration: none; transition: color var(--transition);
+    }
+    .nav-link:hover { color: var(--text-accent); }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH GATE -->
+  <div class="auth-gate" id="authGate">
+    <div class="gate-icon">🔒</div>
+    <h2 class="gate-title">Welcome to <span class="gradient-text">NoteFlow AI</span></h2>
+    <p class="gate-sub">Please sign in or create an account to start generating AI-powered study notes from YouTube, TikTok, Instagram, X, and more.</p>
+    <div class="gate-btns">
+      <a href="login.html" class="gate-btn gate-btn-primary">Sign In</a>
+      <a href="signup.html" class="gate-btn gate-btn-secondary">Create Account</a>
+    </div>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="lo-spinner"></div>
+    <p class="lo-text" id="loText">Logging out...</p>
+  </div>
+
+  <!-- Background orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Grid overlay -->
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M9 12h6M9 16h4M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M9 8h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="logo-text">NoteFlow <em>AI</em></span>
+      </div>
+
+      <nav class="header-nav">
+        <a href="about.html" class="nav-link">About</a>
+        <a href="feedback.html" class="nav-link">Feedback</a>
+        <span class="nav-badge">Beta</span>
+
+        <!-- Theme Toggle -->
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- AUTH AREA (Guest) -->
+        <div id="authArea" class="auth-area" style="display:flex; gap:10px; align-items:center;">
+          <a href="login.html" class="auth-btn login-btn" id="loginBtn">Login</a>
+          <a href="signup.html" class="auth-btn signup-btn" id="signupBtn">Sign Up</a>
+        </div>
+
+        <!-- USER AREA (Logged in) -->
+        <div id="userArea" class="user-area" style="display:none; align-items:center; gap:10px;">
+          <span id="userEmail" style="padding:6px 12px; border-radius:20px; background:rgba(124,90,246,0.15); color:#a78bfa; font-size:12px; font-weight:500; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+          <button onclick="logout()" class="auth-btn login-btn" style="background:#ef4444; border:none; color:#fff; cursor:pointer;">Logout</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-tag">
+        <span class="pulse-dot"></span>
+        AI-Powered Learning
+      </div>
+      <h1 class="hero-title">Turn any video into<br/><span class="gradient-text">structured notes</span></h1>
+      <p class="hero-sub">Paste any video link — YouTube, Instagram, X, Facebook, TikTok. Get instant summaries, key insights, and Q&A flashcards — powered by AI.</p>
+    </section>
+
+    <!-- Main Card -->
+    <main class="main-card" id="mainCard">
+
+      <!-- Input Section -->
+      <section class="input-section" id="inputSection">
+        <div class="input-group">
+          <div class="input-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 001.46 6.42 29 29 0 001 12a29 29 0 00.46 5.58 2.78 2.78 0 001.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.96A29 29 0 0023 12a29 29 0 00-.46-5.58z" stroke="currentColor" stroke-width="1.8"/>
+              <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/>
+            </svg>
+          </div>
+          <input type="url" id="youtubeUrl" class="url-input" placeholder="Paste any video URL (YouTube, Instagram, X, Facebook, TikTok)..." autocomplete="off" spellcheck="false" />
+          <button class="clear-btn" id="clearBtn" aria-label="Clear input" title="Clear">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="options-row">
+          <label class="option-chip" id="optSummary"><input type="checkbox" checked /> Summary</label>
+          <label class="option-chip" id="optKeyPoints"><input type="checkbox" checked /> Key Points</label>
+          <label class="option-chip" id="optQA"><input type="checkbox" checked /> Q&A Flashcards</label>
+        </div>
+
+        <button class="generate-btn" id="generateBtn">
+          <span class="btn-inner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Generate Notes
+          </span>
+          <div class="btn-glow"></div>
+        </button>
+      </section>
+
+      <!-- Loading Section -->
+      <section class="loading-section" id="loadingSection" aria-live="polite">
+        <div class="loading-visual">
+          <div class="loader-ring">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+          </div>
+          <div class="loader-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <p class="loading-status" id="loadingStatus">Fetching transcript…</p>
+        <div class="loading-steps">
+          <span class="step active" data-step="0">Fetch</span>
+          <span class="step-sep"></span>
+          <span class="step" data-step="1">Analyze</span>
+          <span class="step-sep"></span>
+          <span class="step" data-step="2">Generate</span>
+          <span class="step-sep"></span>
+          <span class="step" data-step="3">Done</span>
+        </div>
+      </section>
+
+      <!-- Output Section -->
+      <section class="output-section" id="outputSection">
+
+        <div class="output-header">
+          <div class="video-meta" id="videoMeta">
+            <div class="video-thumb" id="videoThumb"></div>
+            <div class="video-info">
+              <p class="video-title" id="videoTitle">Video Title</p>
+              <p class="video-duration" id="videoDuration">AI Generated Notes</p>
+            </div>
+          </div>
+          <div class="output-actions">
+            <button class="action-btn" id="copyAllBtn" title="Copy all notes">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              Copy All
+            </button>
+            <button class="action-btn" id="downloadSummaryBtn">Download Summary</button>
+            <button class="action-btn action-btn--reset" id="resetBtn" title="Start over">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <path d="M1 4v6h6M23 20v-6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M20.49 9A9 9 0 005.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 013.51 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              New Video
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" role="tablist">
+          <button class="tab active" role="tab" data-tab="summary" aria-selected="true">Summary</button>
+          <button class="tab" role="tab" data-tab="keypoints" aria-selected="false">Key Points</button>
+          <button class="tab" role="tab" data-tab="flashcards" aria-selected="false">Flashcards</button>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="tab-panels">
+
+          <!-- Summary Panel -->
+          <div class="tab-panel active" id="panel-summary" role="tabpanel">
+            <div class="panel-actions">
+              <button class="copy-btn" data-target="summaryContent">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                Copy
+              </button>
+            </div>
+            <div class="prose" id="summaryContent"></div>
+          </div>
+
+          <!-- Key Points Panel -->
+          <div class="tab-panel" id="panel-keypoints" role="tabpanel">
+            <div class="panel-actions">
+              <button class="copy-btn" data-target="keypointsContent">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                Copy
+              </button>
+            </div>
+            <ul class="key-points-list" id="keypointsContent"></ul>
+          </div>
+
+          <!-- Flashcards Panel -->
+          <div class="tab-panel" id="panel-flashcards" role="tabpanel">
+            <div class="flashcard-controls">
+              <span class="flashcard-counter" id="flashcardCounter">1 / 5</span>
+              <div class="flashcard-nav">
+                <button class="nav-btn" id="prevCard" aria-label="Previous card">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <button class="nav-btn" id="nextCard" aria-label="Next card">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="flashcard-deck" id="flashcardDeck"></div>
+            <p class="flip-hint">Click card to reveal answer</p>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>NoteFlow AI — Transform knowledge from video</p>
+    </footer>
+
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+// ======================================================
+// AUTH GATE — block usage until logged in
+// ======================================================
+function checkAuthGate() {
+  const token = localStorage.getItem("token");
+  const gate = document.getElementById("authGate");
+
+  if (!token) {
+    gate.classList.remove("hidden");
+  } else {
+    gate.classList.add("hidden");
+  }
+}
+
+// ======================================================
+// AUTH UI
+// ======================================================
+async function updateAuthUI() {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    const res = await fetch("http://localhost:3000/api/auth/me", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const data = await res.json();
+
+    const authArea = document.getElementById("authArea");
+    const userArea = document.getElementById("userArea");
+    const userEmail = document.getElementById("userEmail");
+
+    if (res.ok && data.email) {
+      authArea.style.display = "none";
+      userArea.style.display = "flex";
+      userEmail.textContent = data.email;
+    } else {
+      authArea.style.display = "flex";
+      userArea.style.display = "none";
+      // Token invalid, remove it
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      checkAuthGate();
+    }
+  } catch (err) {
+    console.log("AUTH ERROR:", err);
+  }
+}
+
+// ======================================================
+// LOGOUT with loading animation
+// ======================================================
+function logout() {
+  const overlay = document.getElementById("loadingOverlay");
+  document.getElementById("loText").textContent = "Logging out...";
+  overlay.classList.add("active");
+
+  setTimeout(() => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    overlay.classList.remove("active");
+    window.location.reload();
+  }, 1000);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  checkAuthGate();
+  updateAuthUI();
+});
+  </script>
+  <script src="script.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — NoteFlow AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .about-hero { text-align: center; padding: 48px 0 32px; }
+    .about-hero h1 { font-family: var(--font-display); font-size: clamp(28px, 5vw, 44px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .about-hero p { font-size: 16px; color: var(--text-secondary); max-width: 500px; margin: 0 auto; line-height: 1.7; }
+
+    .about-card {
+      width: 100%; background: var(--bg-card); border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-card);
+      backdrop-filter: blur(24px); padding: 36px; margin-bottom: 24px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .about-card h2 { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 16px; color: var(--text-primary); }
+    .about-card p { font-size: 14.5px; line-height: 1.75; color: var(--text-secondary); margin-bottom: 12px; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 20px; }
+    .feature-item {
+      padding: 20px; border-radius: var(--radius-md);
+      background: var(--bg-input); border: 1px solid var(--bg-card-border);
+      transition: all var(--transition);
+    }
+    .feature-item:hover { border-color: rgba(124,90,246,0.3); background: rgba(124,90,246,0.05); transform: translateY(-2px); }
+    .feature-icon { font-size: 28px; margin-bottom: 10px; }
+    .feature-item h3 { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+    .feature-item p { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin: 0; }
+
+    .tech-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .tech-badge {
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      background: rgba(124,90,246,0.1); border: 1px solid rgba(124,90,246,0.25);
+      color: var(--text-accent);
+    }
+
+    .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text-accent); text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 20px; transition: all var(--transition); }
+    .back-link:hover { color: #c4b5fd; transform: translateX(-4px); }
+  </style>
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M9 12h6M9 16h4M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M9 8h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="logo-text">NoteFlow <em>AI</em></span>
+      </div>
+      <nav class="header-nav">
+        <a href="index.html" class="back-link">← Back to App</a>
+      </nav>
+    </header>
+
+    <!-- About Hero -->
+    <section class="about-hero">
+      <h1>About <span class="gradient-text">NoteFlow AI</span></h1>
+      <p>Transform any video (YouTube, TikTok, Instagram, X) into comprehensive study notes, key insights, and interactive flashcards — powered by cutting-edge AI.</p>
+    </section>
+
+    <!-- What is NoteFlow -->
+    <div class="about-card">
+      <h2>🎯 What is NoteFlow AI?</h2>
+      <p>NoteFlow AI is an intelligent study companion that automatically generates detailed summaries, key points, and interactive flashcards from any video platform (YouTube, TikTok, Instagram, X, Facebook). Whether you're a student, professional, or lifelong learner — NoteFlow AI makes it effortless to extract knowledge from video content.</p>
+      <p>Simply paste a video link, and our AI engine will analyze the audio or transcript, identify the most important concepts, and create beautifully structured study materials in seconds.</p>
+    </div>
+
+    <!-- Features -->
+    <div class="about-card" style="animation-delay: 0.1s">
+      <h2>✨ Key Features</h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon">📝</div>
+          <h3>AI Summary</h3>
+          <p>Get detailed, multi-paragraph summaries that capture every important concept.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🔑</div>
+          <h3>Key Points</h3>
+          <p>Instantly extract the most critical insights and takeaways from any video.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🃏</div>
+          <h3>Flashcards</h3>
+          <p>Auto-generated Q&A flashcards to test your understanding and retention.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🔊</div>
+          <h3>Audio Export</h3>
+          <p>Download summaries as MP3 audio files for learning on the go.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">💾</div>
+          <h3>Save Notes</h3>
+          <p>All your generated notes are saved to your account for future reference.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🌙</div>
+          <h3>Dark Mode</h3>
+          <p>Beautiful dark and light themes for comfortable study sessions.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="about-card" style="animation-delay: 0.2s">
+      <h2>🛠️ Technology Stack</h2>
+      <p>NoteFlow AI is built using modern, production-ready technologies:</p>
+      <div class="tech-badges">
+        <span class="tech-badge">Llama 3.1 AI</span>
+        <span class="tech-badge">Groq API</span>
+        <span class="tech-badge">Python Flask</span>
+        <span class="tech-badge">Node.js</span>
+        <span class="tech-badge">Express</span>
+        <span class="tech-badge">MongoDB</span>
+        <span class="tech-badge">Whisper AI</span>
+        <span class="tech-badge">YouTube API</span>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>NoteFlow AI — Transform knowledge from video</p>
+    </footer>
+  </div>
+</body>
+</html>
